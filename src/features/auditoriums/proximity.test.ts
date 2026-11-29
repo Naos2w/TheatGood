@@ -3,11 +3,11 @@ import { cinemaDirectory, searchCinemaDirectory } from './directory'
 import { cinemaLocations, distanceKm, distanceToCinemaKm, sortHallsByDistance } from './proximity'
 
 describe('nearby cinema discovery', () => {
-  it('has one sourced position per cinema, without mixing venues and auditoriums', () => {
+  it('keeps one sourced position per geocoded cinema; unverified positions stay absent', () => {
     expect(Object.keys(cinemaLocations)).toHaveLength(6)
-    expect(new Set(cinemaDirectory.map((hall) => hall.cinemaSlug))).toEqual(
-      new Set(Object.keys(cinemaLocations)),
-    )
+    const venues = new Set(cinemaDirectory.map((hall) => hall.cinemaSlug))
+    expect([...Object.keys(cinemaLocations)].every((slug) => venues.has(slug))).toBe(true)
+    expect([...venues].filter((slug) => !cinemaLocations[slug])).toHaveLength(21)
     for (const location of Object.values(cinemaLocations)) {
       expect(location.address).toBeTruthy()
       expect(location.sourceUrl).toMatch(/^https:\/\//)
@@ -27,12 +27,15 @@ describe('nearby cinema discovery', () => {
     expect(distanceKm(a, b)).toBeLessThan(3)
   })
 
-  it('sorts all ten auditoriums across 3D-ready and directory-only entries', () => {
+  it('sorts known positions before unlocated directory-only entries', () => {
     const origin = { latitude: 22.622435, longitude: 120.28878 }
     const original = [...cinemaDirectory]
     const sorted = sortHallsByDistance(original, origin)
 
-    expect(sorted).toHaveLength(10)
+    expect(sorted).toHaveLength(103)
+    expect(sorted.slice(10).every((hall) => distanceToCinemaKm(hall, origin) === undefined)).toBe(
+      true,
+    )
     expect(sorted.slice(0, 2).map((hall) => hall.slug)).toEqual(['kfa-3f', 'kfa-2f'])
     expect(sorted.slice(2, 4).map((hall) => hall.slug)).toEqual(['nwac-reel-one', 'nwac-reel-two'])
     expect(original).toEqual(cinemaDirectory)

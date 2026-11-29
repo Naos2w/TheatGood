@@ -3,10 +3,21 @@ import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import ChainDirectorySection from '../cinemas/ChainDirectorySection.vue'
-import type { GeoPoint } from '../auditoriums/proximity'
+import { sortHallsByDistance, type GeoPoint } from '../auditoriums/proximity'
+import {
+  directoryCinemaName,
+  directoryHallName,
+  type DirectoryHall,
+} from '../auditoriums/directory'
+import { directoryHallRoute } from '../cinemas/hall-navigation'
 import type { AuditoriumFormatFilter } from '../cinemas/cinema-discovery-metadata'
 import { chainCinemas, type ChainBrand } from '../cinemas/chain-directory'
-import { searchChainCinemaVenues, type CinemaDiscoveryModelFilter } from './discovery-categories'
+import {
+  searchChainCinemaVenues,
+  searchCulturalCinemaHalls,
+  culturalCinemaVenueCount,
+  type CinemaDiscoveryModelFilter,
+} from './discovery-categories'
 
 type LocationStatus = 'idle' | 'loading' | 'ready' | 'denied' | 'unavailable' | 'timeout'
 
@@ -17,7 +28,7 @@ const formatFilter = ref<AuditoriumFormatFilter>('all')
 const brandFilter = ref<ChainBrand | 'all'>('all')
 const modelFilter = ref<CinemaDiscoveryModelFilter>('all')
 const chainBrands: { value: ChainBrand | 'all'; key: string; count: number }[] = [
-  { value: 'all', key: 'home.chainAll', count: chainCinemas.length },
+  { value: 'all', key: 'home.chainAll', count: chainCinemas.length + culturalCinemaVenueCount },
   {
     value: 'vieshow',
     key: 'home.chainVieshow',
@@ -55,8 +66,23 @@ const chainBrands: { value: ChainBrand | 'all'; key: string; count: number }[] =
 const currentPosition = ref<GeoPoint | null>(null)
 const locationStatus = ref<LocationStatus>('idle')
 const cities = [
-  ...new Set(searchChainCinemaVenues('', 'all', 'all').map((cinema) => cinema.city)),
+  ...new Set([
+    ...searchChainCinemaVenues('', 'all', 'all').map((cinema) => cinema.city),
+    ...searchCulturalCinemaHalls('', 'all', 'all').map((hall) => hall.city),
+  ]),
 ].sort()
+const independentVenues = computed(() => {
+  if (brandFilter.value !== 'all' || formatFilter.value !== 'all') return []
+  const halls = searchCulturalCinemaHalls(search.value, cityFilter.value, modelFilter.value)
+  const ordered = currentPosition.value ? sortHallsByDistance(halls, currentPosition.value) : halls
+  const grouped = new Map<string, DirectoryHall[]>()
+  for (const hall of ordered) {
+    const group = grouped.get(hall.cinemaSlug) ?? []
+    group.push(hall)
+    grouped.set(hall.cinemaSlug, group)
+  }
+  return [...grouped.values()]
+})
 
 const locationMessage = computed(() => {
   switch (locationStatus.value) {
@@ -207,6 +233,31 @@ function locate() {
           :brand-filter="brandFilter"
           :model-filter="modelFilter"
         />
+        <section
+          v-if="independentVenues.length"
+          class="chain-directory"
+          aria-labelledby="independent-directory-heading"
+        >
+          <div class="chain-directory__heading">
+            <h2 id="independent-directory-heading">{{ t('home.discoveryTitle') }}</h2>
+            <span class="chain-directory__count">{{ independentVenues.length }}</span>
+          </div>
+          <details
+            v-for="group in independentVenues"
+            :key="group[0]!.cinemaSlug"
+            :open="Boolean(search.trim())"
+          >
+            <summary>{{ directoryCinemaName(group[0]!, locale) }} · {{ group[0]!.city }}</summary>
+            <ul>
+              <li v-for="hall in group" :key="hall.slug">
+                <RouterLink :to="directoryHallRoute(hall)">
+                  {{ directoryHallName(hall, locale) }} ·
+                  {{ hall.modelId ? t('ux.previewReady') : t('home.directoryOnly') }}
+                </RouterLink>
+              </li>
+            </ul>
+          </details>
+        </section>
       </div>
     </div>
   </section>
