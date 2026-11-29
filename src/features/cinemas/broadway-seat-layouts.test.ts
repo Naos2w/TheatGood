@@ -77,6 +77,7 @@ describe('Broadway official public QUICK VIEW seat-grid verification', () => {
     expect(broadwayHasVerifiedHall('broadway-gongguan', '10')).toBe(true)
     expect(broadwayHasVerifiedHall('broadway-gongguan', '7')).toBe(false)
     expect(broadwayHasVerifiedHall('broadway-zhubei', '8')).toBe(false)
+    expect(broadwayHasVerifiedHall('broadway-zhubei', '3')).toBe(false)
   })
 
   it('verifies 42 original Zhubei Hall 7 seats, 29+1 Gongguan Hall 10 positions', () => {
