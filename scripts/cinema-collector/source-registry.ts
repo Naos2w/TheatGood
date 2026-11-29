@@ -2005,7 +2005,7 @@ export const publicSourceAudits: Readonly<Record<string, Audit>> = {
       'https://www.vscinemas.com.tw/vsTicketing/ticketing/ticket.aspx',
     ],
     evidence:
-      'Existing public archive aggregates compared with dated operator PDF page 3 and independently readable third-party venue description on 2026-11-27. Capacity conventions and current permanent hall IDs remain unconfirmed. No new grid source or batch/reuse permission; prior access denial not retried.',
+      'Existing public archive aggregates compared with dated operator PDF page 3 and independently readable third-party venue description on 2026-11-27. Capacity conventions and current permanent hall IDs remain unconfirmed. No new grid source or batch/reuse permission; prior access denial not retried. 2026-11-30: operator campaign and 2026-11-19 press reporting confirm the Big City IMAX laser/12.1 audio upgrade and announced reopening on 2026-11-21, after the 2026-11-16 archive. Sources: https://www.vscinemas.com.tw/mk/imax_event/ and https://stars.udn.com/star/amp/story/10090/9888800. No post-upgrade seat grid, numbered hall identity or capacity evidence; equipment change alone does not prove geometry changed.',
     next: 'Obtain a current operator-authorised numbered layout and explicit per-hall capacity; resolve count convention and dated discrepancies before model integration.',
   },
   'vieshow-toufen-shangshun': vieShow('8/8'),
