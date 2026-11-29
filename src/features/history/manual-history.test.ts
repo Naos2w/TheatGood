@@ -53,7 +53,28 @@ describe('free-text manual viewing footprint', () => {
   })
 
   it('offers operator or verified directory halls without inventing seat maps', () => {
-    expect(watchCinemaOptions).toHaveLength(71)
+    expect(watchCinemaOptions).toHaveLength(92)
+    expect(watchHallOptions('independent-taoyuan-sbc')).toHaveLength(6)
+    expect(watchHallOptions('independent-taoyuan-sbc').every((hall) => hall.modelId === null)).toBe(
+      true,
+    )
+    expect(watchHallOptions('independent-taichung-qingshui-times-2')).toHaveLength(4)
+    expect(
+      watchHallOptions('independent-taichung-qingshui-times-2').every(
+        (hall) => hall.modelId === null,
+      ),
+    ).toBe(true)
+    expect(watchHallOptions('independent-hualien-railway')).toEqual([
+      { name: '放映廳', modelId: null },
+    ])
+    expect(watchHallOptions('independent-taipei-eslite')).toHaveLength(3)
+    expect(
+      watchHallOptions('independent-taipei-eslite').every((hall) => hall.modelId === null),
+    ).toBe(true)
+    expect(watchHallOptions('independent-taipei-halar')).toHaveLength(8)
+    expect(
+      watchHallOptions('independent-taipei-halar').every((hall) => hall.modelId === null),
+    ).toBe(true)
     expect(watchHallOptions('in89-chiayi')).toHaveLength(9)
     expect(watchHallOptions('in89-chiayi').every((hall) => hall.modelId === null)).toBe(true)
     expect(watchHallOptions('skcinemas-taoyuan-qingpu')).toEqual([])

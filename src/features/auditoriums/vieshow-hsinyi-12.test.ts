@@ -35,7 +35,8 @@ describe('2026 Golden Horse Classic Film Festival Hsin Yi Vie Show Screen 12 map
     })
     expect(hall?.screenWidthM).toBeUndefined()
     expect(hall?.screenHeightM).toBeUndefined()
-    if (!hall) throw new Error('Missing source-linked Hsin Yi Screen 12')
+    if (hall?.seatCount === undefined)
+      throw new Error('Missing source-linked Hsin Yi Screen 12 capacity')
     expect(hall.seatCount - (seats.length + (hall.wheelchairSeats ?? 0))).toBe(8)
   })
 

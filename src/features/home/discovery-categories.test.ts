@@ -78,9 +78,19 @@ describe('cinema-only public discovery, with retained cultural source data', () 
     ).toContain('信義')
   })
 
-  it('keeps existing cultural models and source-only halls accessible by direct route, but not in the homepage discovery', () => {
-    expect(culturalCinemaVenueCount).toBe(5)
-    expect(culturalCinemaHalls).toHaveLength(9)
+  it('discovers cultural and independent halls without adding any unsupported models', () => {
+    expect(culturalCinemaVenueCount).toBe(26)
+    expect(culturalCinemaHalls).toHaveLength(102)
+    expect(searchCulturalCinemaHalls('星橋', 'all', 'information')).toHaveLength(6)
+    expect(searchCulturalCinemaHalls('星橋', 'all', '3d')).toHaveLength(0)
+    expect(searchCulturalCinemaHalls('親親影城', 'all', 'information')).toHaveLength(7)
+    expect(searchCulturalCinemaHalls('親親影城', 'all', '3d')).toHaveLength(0)
+    expect(searchCulturalCinemaHalls('鐵道電影院', 'all', 'information')).toHaveLength(1)
+    expect(searchCulturalCinemaHalls('鐵道電影院', 'all', '3d')).toHaveLength(0)
+    expect(searchCulturalCinemaHalls('誠品', 'all', 'information')).toHaveLength(3)
+    expect(searchCulturalCinemaHalls('誠品', 'all', '3d')).toHaveLength(0)
+    expect(searchCulturalCinemaHalls('哈拉', 'all', 'information')).toHaveLength(8)
+    expect(searchCulturalCinemaHalls('哈拉', 'all', '3d')).toHaveLength(0)
     const bySlug = (slug: string) => culturalCinemaHalls.find((hall) => hall.slug === slug)!
     expect(directoryHallRoute(bySlug('tfai-small'))).toBe('/auditoriums/tfai-small')
     expect(directoryHallRoute(bySlug('spot-taipei'))).toBe('/auditoriums/spot-taipei')
