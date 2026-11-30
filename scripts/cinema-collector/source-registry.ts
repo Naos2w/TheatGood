@@ -1973,9 +1973,20 @@ export const publicSourceAudits: Readonly<Record<string, Audit>> = {
   'skcinemas-taichung-zhonggang': shinKong(
     'Zhonggang: floors 13–14; Atmos, MX4D, 4K projection, HFR 3D advertised; permanent hall mapping unknown.',
   ),
-  'skcinemas-tainan-ximen': shinKong(
-    'Ximen: floors 7–9; Atmos, 19 m screen and 53.3-channel specification advertised; permanent hall mapping unknown.',
-  ),
+  'skcinemas-tainan-ximen': {
+    ...shinKong(
+      'Ximen: floors 7–9; Atmos, 19 m screen and 53.3-channel specification advertised; permanent hall mapping unknown.',
+    ),
+    checkedAt: '2026-11-30',
+    urls: [
+      'https://page.line.me/166sqgrt/showcase/315085793999016',
+      'https://www.skcinemas.com/cinemas',
+      'https://festival.south.org.tw/en/anniversary/schedule2026',
+      'https://hakkanews.tw/2026/03/23/267216/',
+    ],
+    evidence:
+      'Operator LINE branch profile directly read 2026-11-26; original publication date unspecified; operator website timed out. Public festival schedule for 2026-11-06 to 2026-11-15 lists ninth-floor halls 1 and 4, observed 2026-11-30. Independent 2026-03-23 HakkaNews festival report also lists ninth-floor hall 4. These are dated display labels, not a complete permanent hall roster or current capacity/grid. No batch/reuse/release permission established.',
+  },
   'vieshow-taipei-hsinyi': vieShow(
     '14/15; legacy 13 unresolved; 2025-06-24 and 2026-05-21 official group-booking PDF page 2 both list 121 in numbered row 13; no current compatible grid',
     false,
