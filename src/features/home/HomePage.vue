@@ -15,6 +15,8 @@ import { chainCinemas, type ChainBrand } from '../cinemas/chain-directory'
 import {
   searchChainCinemaVenues,
   searchCulturalCinemaHalls,
+  searchVenueOnlyCinemas,
+  venueDirectorySource,
   culturalCinemaVenueCount,
   type CinemaDiscoveryModelFilter,
 } from './discovery-categories'
@@ -69,6 +71,7 @@ const cities = [
   ...new Set([
     ...searchChainCinemaVenues('', 'all', 'all').map((cinema) => cinema.city),
     ...searchCulturalCinemaHalls('', 'all', 'all').map((hall) => hall.city),
+    ...searchVenueOnlyCinemas('', 'all', 'all').map((venue) => venue.city),
   ]),
 ].sort()
 const independentVenues = computed(() => {
@@ -82,6 +85,11 @@ const independentVenues = computed(() => {
     grouped.set(hall.cinemaSlug, group)
   }
   return [...grouped.values()]
+})
+
+const venueOnlyResults = computed(() => {
+  if (brandFilter.value !== 'all' || formatFilter.value !== 'all') return []
+  return searchVenueOnlyCinemas(search.value, cityFilter.value, modelFilter.value)
 })
 
 const locationMessage = computed(() => {
@@ -234,13 +242,15 @@ function locate() {
           :model-filter="modelFilter"
         />
         <section
-          v-if="independentVenues.length"
+          v-if="independentVenues.length || venueOnlyResults.length"
           class="chain-directory"
           aria-labelledby="independent-directory-heading"
         >
           <div class="chain-directory__heading">
             <h2 id="independent-directory-heading">{{ t('home.discoveryTitle') }}</h2>
-            <span class="chain-directory__count">{{ independentVenues.length }}</span>
+            <span class="chain-directory__count">{{
+              independentVenues.length + venueOnlyResults.length
+            }}</span>
           </div>
           <details
             v-for="group in independentVenues"
@@ -257,6 +267,46 @@ function locate() {
               </li>
             </ul>
           </details>
+          <details
+            v-for="venue in venueOnlyResults"
+            :key="venue.slug"
+            :open="Boolean(search.trim())"
+          >
+            <summary>
+              {{ venue.name }} · {{ venue.city }} ·
+              {{ locale.startsWith('en') ? 'Hall details pending' : '影廳資料待補' }}
+            </summary>
+            <p>{{ venue.address }}</p>
+            <p v-if="venue.addressUncertain">
+              {{
+                locale.startsWith('en')
+                  ? 'Operator and historical addresses differ; floor unconfirmed.'
+                  : '官網與歷史登記地址不同，樓層尚待確認。'
+              }}
+            </p>
+            <p>
+              {{
+                locale.startsWith('en')
+                  ? 'Current operation and hall details not confirmed.'
+                  : '目前營運狀態及逐廳資料尚待確認。'
+              }}
+            </p>
+            <a :href="venue.sourceUrl" target="_blank" rel="noopener noreferrer">
+              {{ locale.startsWith('en') ? 'Source checked' : '來源查核日期' }}
+              {{ venue.checkedAt }}
+            </a>
+          </details>
+          <p v-if="venueOnlyResults.length" class="text-caption">
+            <a :href="venueDirectorySource.url" target="_blank" rel="noopener noreferrer">
+              {{ venueDirectorySource.attribution }} {{ venueDirectorySource.year }} 影城名錄
+            </a>
+            ·
+            <a :href="venueDirectorySource.licenseUrl" target="_blank" rel="noopener noreferrer">
+              {{
+                locale.startsWith('en') ? 'Open Government Data Licence' : '政府資料開放授權條款'
+              }}
+            </a>
+          </p>
         </section>
       </div>
     </div>

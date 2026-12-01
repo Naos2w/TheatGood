@@ -187,6 +187,10 @@ export const nationalDirectoryAudit = {
   attribution: 'Bureau of Audiovisual and Music Industry Development, Ministry of Culture',
   licenseUrl: 'https://data.gov.tw/license',
   reusableFor: 'dated_basic_metadata_only',
+  // 2026-12-01: the remaining 12 named venues are included in the local
+  // App discovery directory (src/features/home/discovery-categories.ts).
+  // No numbered halls, counts or seat geometry are inferred. The Shanming
+  // address conflict remains explicit; only the operator street is shown.
   read: 'documented_public_download_verified',
   reuse: 'licensed_with_attribution',
   release: 'licensed_with_attribution_not_released',
@@ -2073,9 +2077,21 @@ export const publicSourceAudits: Readonly<Record<string, Audit>> = {
     '2026-11-27',
   ),
   'vieshow-muvie-taipei-a13': vieShow('8/8', true),
-  'vieshow-muvie-taichung-tigercity': vieShow(
-    '8/10; official dated PDF labels GC1 (31) and GC2 (41) above the cells in rows 17/19; matching existing named grids, not extra numbered halls; current identity remains unverified',
-    true,
+  'vieshow-muvie-taichung-tigercity': observed(
+    'vieshow-public-directory-and-prior-preview',
+    [
+      'https://www.vscinemas.com.tw/theater/index2.aspx',
+      'https://www.vscinemas.com.tw/vsTicketing/ticketing/ticket.aspx',
+      'https://www.tigercity.com.tw/cinema/',
+      'https://www.tigercity.com.tw/brands/gold-class/',
+    ],
+    'basic_verified',
+    'Current mall information distinguishes eight MUVIE halls (1,667 seats including 24 wheelchair positions) from two Gold Class halls on 7F; Gold Class was renovated in early 2026.',
+    'Prior dated grid audit: 8/10; official dated PDF labels GC1 (31) and GC2 (41) above rows 17/19, matching existing named grids, not extra numbered halls. Current permanent identity and complete post-renovation geometry remain unverified.',
+    'Official mall cinema and Gold Class pages read 2026-12-01; original publication dates unknown. These corroborate the ten-hall split and renovation, not individual capacity or geometry. Prior 2026-11-16 samples remain historical; prior HTTP 403 not retried. No booking request, batch/reuse or release grant.',
+    'Keep 17/19 as unresolved historical crosswalk candidates. Revisit only with explicit current hall mapping and complete permitted grid; do not infer Gold Class capacity from bar service capacity.',
+    'vieshow-directory-prior-v1',
+    '2026-12-01',
   ),
   'in89-kaohsiung-talee': in89(16, 'Branch identity and address: Wufu 3rd Rd 57, 9F', [
     'https://www.in89cinemax.com/film_list.aspx?TheaterId=16',
