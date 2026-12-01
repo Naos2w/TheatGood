@@ -14,6 +14,8 @@ import {
   cinemaHasVerifiedSeatMap,
   searchChainCinemaVenues,
   searchCulturalCinemaHalls,
+  searchVenueOnlyCinemas,
+  venueOnlyCinemas,
 } from './discovery-categories'
 import { directoryHallRoute } from '../cinemas/hall-navigation'
 
@@ -78,8 +80,29 @@ describe('cinema-only public discovery, with retained cultural source data', () 
     ).toContain('信義')
   })
 
+  it('discovers 12 venue-only cinemas without inventing any hall or seat model', () => {
+    expect(venueOnlyCinemas).toHaveLength(12)
+    const venueIds = [
+      ...chainCinemas.map((v) => v.slug),
+      ...new Set(culturalCinemaHalls.map((h) => h.cinemaSlug)),
+      ...venueOnlyCinemas.map((v) => v.slug),
+    ]
+    expect(new Set(venueIds).size).toBe(104)
+    expect(venueIds).toHaveLength(104)
+    expect(searchVenueOnlyCinemas('', 'all', '3d')).toEqual([])
+    expect(searchVenueOnlyCinemas('', 'all', 'information')).toHaveLength(12)
+    for (const venue of venueOnlyCinemas) {
+      expect(searchVenueOnlyCinemas(venue.name, venue.city, 'all')).toContain(venue)
+      expect(venue.operatingNowVerified).toBe(false)
+      expect(venue).not.toHaveProperty('hallCount')
+      expect(venue).not.toHaveProperty('modelId')
+    }
+    expect(searchVenueOnlyCinemas('台鋁', '高雄市', 'all')).toHaveLength(1)
+    expect(searchVenueOnlyCinemas('山明', '南投縣', 'all')[0]?.addressUncertain).toBe(true)
+  })
+
   it('discovers cultural and independent halls without adding any unsupported models', () => {
-    expect(culturalCinemaVenueCount).toBe(26)
+    expect(culturalCinemaVenueCount).toBe(38)
     expect(culturalCinemaHalls).toHaveLength(102)
     expect(searchCulturalCinemaHalls('星橋', 'all', 'information')).toHaveLength(6)
     expect(searchCulturalCinemaHalls('星橋', 'all', '3d')).toHaveLength(0)
